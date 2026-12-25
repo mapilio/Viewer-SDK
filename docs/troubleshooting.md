@@ -39,7 +39,7 @@ The constructor throws this error with the code `invalid_options`. One of these 
 
 ### "Failed to resolve module specifier '@mapilio/viewer'"
 
-A browser cannot find a package by its name. Lines such as `import { Viewer } from '@mapilio/viewer'` need a bundler or a development server like that of Vite. Without one, load `mapilio-viewer.min.js` with a script tag and write `mapilio.Viewer`, as in [Getting started](getting-started.md#a-page-in-five-steps).
+A browser cannot find a package by its name. Lines such as `import { Viewer } from '@mapilio/viewer'` need a bundler or a development server like that of Vite. Without one, load `mapilio-viewer.min.js` with a script tag and write `mapilio.Viewer`, as in [Getting started](getting-started.md#a-page-in-four-steps).
 
 ### The network panel shows no requests
 

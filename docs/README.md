@@ -2,7 +2,7 @@
 
 New here? Read [Getting started](getting-started.md), then [Concepts](concepts.md).
 
-Samples that begin with `import … from '@mapilio/viewer'` are written for a bundler or a development server that finds packages by name. On a page without one, take the [script tag](getting-started.md#a-page-in-five-steps) and the same names from `mapilio`.
+Samples that begin with `import … from '@mapilio/viewer'` are written for a bundler or a development server that finds packages by name. On a page without one, take the [script tag](getting-started.md#a-page-in-four-steps) and the same names from `mapilio`.
 
 ## First steps
 

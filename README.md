@@ -12,16 +12,7 @@ A viewer for street-level imagery: 360° panoramas and flat photos that people w
 
 `@mapilio/viewer` is one package without dependencies, drawn with WebGL 2. It is for web developers who want street imagery on a page, and for map tools that need a photo next to the map. It shows the public images of [Mapilio](https://mapilio.com) unless you say otherwise, and it shows your own images from a list of files or from a STAC server.
 
-The version is 0.1.0, before the first npm release, and names and options can still change before 1.0. The samples below are written for the published package. Until then, build it yourself with Node 24:
-
-```sh
-git clone https://github.com/mapilio/Viewer-SDK.git
-cd Viewer-SDK
-npm ci
-npm run build
-```
-
-Then use the files in `dist/`, or run `npm pack` and install the archive in your project.
+The package is [on npm](https://www.npmjs.com/package/@mapilio/viewer). The version is 0.1.0, and names and options can still change before 1.0. To build it yourself, see [Contributing](CONTRIBUTING.md).
 
 ## Quick start
 

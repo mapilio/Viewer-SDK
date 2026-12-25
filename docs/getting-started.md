@@ -2,32 +2,18 @@
 
 This page takes you from an empty folder to a page with a street on it, and then through the first things people change.
 
-The package is at version 0.1.0 and not on npm yet. Step 1 builds it from the repository. Once it is published, `npm install @mapilio/viewer` or a script tag from a CDN takes the place of that step.
+The first page takes the viewer from a CDN with a script tag. For a project with a bundler, go to [With npm and a bundler](#with-npm-and-a-bundler).
 
-## A page in five steps
+## A page in four steps
 
-### 1. Build the viewer
-
-You need Git and Node 24.
+### 1. Make a folder for your page
 
 ```sh
-git clone https://github.com/mapilio/Viewer-SDK.git
-cd Viewer-SDK
-npm ci
-npm run build
+mkdir street
+cd street
 ```
 
-### 2. Make a folder for your page
-
-It sits next to the repository and gets a copy of the script.
-
-```sh
-mkdir ../street
-cp dist/mapilio-viewer.min.js ../street/
-cd ../street
-```
-
-### 3. Write the page
+### 2. Write the page
 
 Save this as `index.html` in that folder.
 
@@ -44,13 +30,13 @@ Save this as `index.html` in that folder.
   </head>
   <body>
     <div id="street"></div>
-    <script src="mapilio-viewer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mapilio/viewer@0.1.0/dist/mapilio-viewer.min.js"></script>
     <script src="street.js"></script>
   </body>
 </html>
 ```
 
-### 4. Create the viewer
+### 3. Create the viewer
 
 Save this as `street.js`.
 
@@ -58,7 +44,7 @@ Save this as `street.js`.
 const viewer = new mapilio.Viewer({ container: 'street', image: 7490662 });
 ```
 
-### 5. Serve the folder and open it
+### 4. Serve the folder and open it
 
 Any static web server will do, this one for example:
 
@@ -74,13 +60,9 @@ If you see nothing, look in the console and then in [Troubleshooting](troublesho
 
 ## With npm and a bundler
 
-`npm pack` in the repository writes the archive that npm will have later. Install it in your project:
-
 ```sh
-npm install ../Viewer-SDK/mapilio-viewer-0.1.0.tgz
+npm install @mapilio/viewer
 ```
-
-From then on the imports are those of the published package.
 
 ```js
 import { Viewer } from '@mapilio/viewer';
