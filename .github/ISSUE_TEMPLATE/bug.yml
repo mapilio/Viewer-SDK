@@ -1,0 +1,66 @@
+name: Bug
+description: Something does not work as the documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Have a look at [Troubleshooting](https://github.com/mapilio/Viewer-SDK/blob/main/docs/troubleshooting.md) first. It goes by symptom.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what did you expect instead? A picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: How to see it
+      description: The smallest page or code that shows it. The image id or the target matters too.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: What the browser console says, and the code and message of the `error` event.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version of the viewer
+      description: "`version` from the package, `mapilio.version` with the script tag, or the commit."
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 145 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: form
+    attributes:
+      label: How you use it
+      multiple: true
+      options:
+        - Script tag
+        - npm and a bundler
+        - Custom element
+        - React
+        - Next.js
+        - Another framework
+        - Iframe
+        - Web view in an app
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Where the images come from
+      options:
+        - Mapilio
+        - A list or GeoJSON (staticProvider)
+        - STAC or Panoramax
+        - A provider of my own

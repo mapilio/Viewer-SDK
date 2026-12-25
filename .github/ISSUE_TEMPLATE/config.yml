@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting
+    url: https://github.com/mapilio/Viewer-SDK/blob/main/docs/troubleshooting.md
+    about: Common symptoms and what causes them.
+  - name: Report a vulnerability
+    url: https://github.com/mapilio/Viewer-SDK/security/advisories/new
+    about: Security problems go here, in private, and not into an issue.

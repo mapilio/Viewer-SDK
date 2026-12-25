@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix tests/consumers/react18 --ignore-scripts
+      - run: npm ci --prefix tests/consumers/next12 --ignore-scripts
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npx playwright test -c tests/examples/playwright.config.ts --project=chromium
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-report
+          path: playwright-report
+          retention-days: 7
+
+  engines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps firefox webkit
+      - run: xvfb-run --auto-servernum npm run test:engines
+        env:
+          VIEWER_HEADED: firefox
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: engines-report
+          path: playwright-report
+          retention-days: 7
+
+  consumers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm pack && mv mapilio-viewer-*.tgz viewer.tgz
+      - run: npm run test:consumers -- --tarball viewer.tgz
+      # The oldest Node a host application is known to build with. It runs the projects; the runner
+      # itself and its browser need the newer one.
+      - run: echo "RUNNER_NODE=$(command -v node)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18.17.1
+      - run: VIEWER_CONSUMER_NODE="$(command -v node)" "$RUNNER_NODE" tests/consumers/run.mjs --tarball viewer.tgz
