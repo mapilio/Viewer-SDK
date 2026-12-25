@@ -9,6 +9,7 @@ import { withClientGraph } from '../data/provider.ts';
 import type { Scope } from '../data/request.ts';
 import { en } from '../locales/en.ts';
 import { createNavigator } from '../nav/controller.ts';
+import { groundDistance, SIGHT } from '../nav/ground.ts';
 import type { DrawnNode, NavHost, Navigator, NavShowOptions } from '../nav/internal.ts';
 import { isPlace, readTarget } from '../nav/target.ts';
 import { DetectionsLayer } from '../overlays/detections.ts';
@@ -1046,6 +1047,10 @@ export class Viewer {
       onNote: (cb) => {
         this._noted = cb;
         return () => void (this._noted = () => {});
+      },
+      onGround: (pitch) => {
+        const image = this.getImage();
+        return !!image && (groundDistance(image, pitch) ?? Infinity) <= SIGHT;
       },
       createDetections: () => new DetectionsLayer(),
       errorText: (error) => errorText(this._texts, error, this._goal?.target),

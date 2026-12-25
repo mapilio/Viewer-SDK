@@ -32,6 +32,8 @@ export interface UiHost {
   onChange(cb: () => void): () => void;
   /** What to tell a visitor about a move that failed; null where there is nothing to tell. The live region says the same. */
   errorText(error: ViewerError): string | null;
+  /** A press at this pitch means a place on the ground, as far out as one can point. */
+  onGround(pitch: number): boolean;
   /** Calls back with a few words worth showing for a moment. The live region says the same. */
   onNote(cb: (text: string) => void): () => void;
   /** A layer with what the provider has found in the images. */

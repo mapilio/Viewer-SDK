@@ -1333,6 +1333,7 @@ export class MockViewer implements Viewer {
         this._notes.add(cb);
         return () => this._notes.delete(cb);
       },
+      onGround: (pitch) => pitch < -1,
       createDetections: () => (this._called('uiHost.createDetections'), new DetectionsLayer()),
       errorText: (error) => errorText(this._texts(), error, this._goal?.target),
       retry: () => {

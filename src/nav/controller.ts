@@ -32,7 +32,21 @@ import type {
   ViewTarget,
 } from '../types/index.ts';
 import { graphOf } from './graph.ts';
-import { type Arrow, arrowsOf, GROUND_REACH, groundDistance, imageAt, linkToward, pickNearest, placeAt, SNAP } from './ground.ts';
+import {
+  type Arrow,
+  arrowsOf,
+  GROUND_REACH,
+  groundDistance,
+  imageAt,
+  linkToward,
+  pickNearest,
+  placeAt,
+  SIGHT,
+  SNAP,
+  type Stop,
+  stopAt,
+  stopsOf,
+} from './ground.ts';
 import type { CreateNavigator, NavShowOptions, PosedNode } from './internal.ts';
 import { BURST } from './nav2.ts';
 import { createPlayback, type Place, STRIDE } from './playback.ts';
@@ -80,8 +94,8 @@ const PAIR_TIME = 250;
 /** Degrees between the view, a press or an arrow of the former image, and the way that is taken for it. */
 const AHEAD_WINDOW = 60;
 
-/** The ground cursor follows the pointer this far out, in metres. */
-const CURSOR_REACH = 60;
+/** So many other passes through the place of an image are followed, the nearest first. */
+const PASSES = 12;
 
 /** Milliseconds without a change after which the view is at rest. */
 const REST = 250;
@@ -149,6 +163,8 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
   let linksKnown: Promise<void> | null = null;
   /** The sequences the links lead into, once somebody asked. */
   let passes: Set<string | null> | null = null;
+  /** The images farther out that the road leads to, once somebody asked. */
+  let stops: Stop[] | null = null;
   /** The image in the direction of the view, as of its last rest. */
   let faced: ImageId | undefined;
   let answer: LinkAnswer | null = null;
@@ -508,7 +524,7 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
   }
 
   function setLinks(value: NavLink[]): void {
-    passes = null;
+    passes = stops = null;
     if (links && same(value, links)) return;
     links = value;
     mark();
@@ -520,10 +536,10 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
 
   /** Takes in what is known around the current image. A listener of the first event may move on before the second. */
   function learn(all: LinkAnswer, signal: AbortSignal): void {
-    if (!signal.aborted) setLinks(all.links);
     if (signal.aborted) return;
     answer = all;
-    tellAlternates();
+    setLinks(all.links);
+    if (!signal.aborted) tellAlternates();
   }
 
   function tellAlternates(): void {
@@ -574,6 +590,7 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
       (list) => {
         if (control.signal.aborted) return null;
         own.list = list;
+        stops = null;
         dressAgain();
         host.emit('sequence', { sequenceId: id, frames: list.frames, position: image!.sequence!.position ?? -1 });
         repose();
@@ -663,6 +680,17 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
     return stubs ? collect() : (passes ??= collect());
   }
 
+  /** The images farther out that a press can go to. Those around the current image are kept. */
+  function stopsFrom(from: ImageNode, known: readonly NavLink[]): Stop[] {
+    const current = known === links && from.id === image?.id;
+    if (current && stops) return stops;
+    const passing = (current && answer?.alternates.slice(0, PASSES)) || [];
+    // An image that is gone is in the list of the sequence, but no longer in the graph.
+    const found = stopsOf(from, [...known, ...passing], (id) => graph?.frames(id) ?? framesOf(id));
+    if (current) stops = found;
+    return found;
+  }
+
   /**
    * The image a press goes to, by what is loaded, or by the images around the place where there is no graph.
    * `early`: the links are still on their way. Then only the own sequence is sure to come first.
@@ -677,6 +705,13 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
     const { clickToGo = true } = options;
     if (!from || !clickToGo || from.pose.tier === 'none') return null;
     const known = links ?? [];
+    const distance = groundDistance(from, point.pitch) ?? 0;
+    if (distance > GROUND_REACH && distance <= SIGHT) {
+      const stop = stopAt(stopsFrom(from, known), point.bearing, distance);
+      // Where the own sequence ends before the place, another pass may go on.
+      if (early && !links && !(stop && stop.off <= SNAP)) return null;
+      if (stop) return stop.id;
+    }
     const spot = spotOf(from, point);
     if (spot) {
       const near = stubs ?? graph?.near(spot, SNAP);
@@ -760,7 +795,7 @@ export const createNavigator: CreateNavigator = (host, provider, options) => {
   function groundHover(point: Unprojected | null): void {
     if (destroyed) return;
     const distance = point && image && !move && options.clickToGo !== false ? groundDistance(image, point.pitch) : null;
-    if (distance === null || distance > CURSOR_REACH) return setCursor(null);
+    if (distance === null || distance > SIGHT) return setCursor(null);
     // Without a graph the press itself has to ask.
     setCursor({ bearing: point!.bearing, distance, state: !graph || groundClick(point!) !== null ? 'go' : 'none' });
   }

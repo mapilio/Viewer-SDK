@@ -1,5 +1,5 @@
 import type { CoreViewer } from '../../../src/core/viewer.ts';
-import type { ViewState } from '../../../src/types/index.ts';
+import type { LngLat, ViewState } from '../../../src/types/index.ts';
 import { angleDiff } from '../../../src/shared/angles.ts';
 import { expect, test as sealed } from '../../fixtures/network.ts';
 import { sequence } from '../../fixtures/town.ts';
@@ -205,6 +205,37 @@ test('a press ahead moves after a moment, two presses zoom and move nowhere', as
   await until(page, 'sceneclick null', off);
   await page.waitForTimeout(400);
   expect(await shown(page)).toBe(id(6));
+});
+
+test('the mark follows the road up to 100 m, and a press goes to the image there', async ({ page }) => {
+  await open(page, { image: id(3), prefetch: false, linkMarkers: 'none' });
+  await page.evaluate(() => {
+    const seen: unknown[] = [];
+    const { stage } = window.viewerBench.internals();
+    const { setCursor } = stage;
+    stage.setCursor = (cursor) => (seen.push(cursor), setCursor(cursor));
+    Object.assign(window, { seen });
+    window.viewerBench.viewer.setView({ fov: 40, pitch: 0 });
+  });
+  const point = async (i: number): Promise<unknown> => {
+    const { x, y } = (await place(page, { space: 'geo', lngLat: [...DRIVE[i]!.lngLat] as LngLat }))!;
+    await page.mouse.move(x, y + 60);
+    await page.mouse.move(x, y);
+    return page.evaluate(() => (window as unknown as { seen: unknown[] }).seen.slice(-1)[0]);
+  };
+  await expect.poll(() => point(20)).toMatchObject({ state: 'go', label: expect.stringMatching(/^8[4-6] m$/) });
+  expect(await point(24)).toBeNull();
+  await point(20);
+  const start = await mark(page);
+  await page.mouse.down();
+  await page.mouse.up();
+  await until(page, `navigate end ${id(20)} click`, start);
+  const reach = await page.evaluate(() => {
+    const { viewer, uiHost } = window.viewerBench;
+    const { cameraHeight } = viewer.getImage()!.pose;
+    return [20, 80, 99, 101, -50].map((metres) => uiHost().onGround((-Math.atan(cameraHeight / metres) * 180) / Math.PI));
+  });
+  expect(reach).toEqual([true, true, true, false, false]);
 });
 
 test('the pointer carries a mark with the distance over the road', async ({ page }) => {

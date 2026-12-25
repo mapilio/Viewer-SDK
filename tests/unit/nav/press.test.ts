@@ -9,7 +9,7 @@ import type { ImageryProvider, ImageStub, NavLink, SceneClickEvent, Unprojected,
 import { sequence } from '../../fixtures/town.ts';
 import { mockProvider, townWorld } from '../../helpers/mock-world.ts';
 import { FakeHost, last, settle } from './host.ts';
-import { at, capabilities, east, nodeOf, toward, type Setup } from './line.ts';
+import { at, capabilities, east, nodeOf, setup, toward, type Setup } from './line.ts';
 import { graphFrom, secondsAfter, stub } from './world.ts';
 
 const look = (bearing: number, distance: number, height = 2): Unprojected => ({
@@ -39,9 +39,130 @@ test('a press on the ground goes to the image nearest that spot', async () => {
   assert.deepEqual(goes(line, look(90, 6), look(90, 14), look(90, 16), look(90, 24), look(90, 26), look(270, 21)), ['e16', 'e16', 'e17', 'e17', 'e18', 'e13']);
 });
 
-test('ground farther away counts as the spot 30 m away in that direction', async () => {
+test('a press up to 100 m away goes to the image there, and one beyond that counts as 30 m away', async () => {
   const line = await at('e15', east, {}, { options: { ...quiet, clickToGo: 'ground' } });
-  assert.deepEqual(goes(line, look(90, 30), look(90, 31), look(90, 300), look(75, 300), look(60, 300)), ['e18', 'e18', 'e18', 'e18', null]);
+  assert.deepEqual(goes(line, look(90, 30), look(90, 31), look(90, 44), look(90, 61), look(90, 99), look(270, 88)), ['e18', 'e18', 'e19', 'e21', 'e25', 'e6']);
+  assert.deepEqual(goes(line, look(90, 101), look(90, 300), look(75, 300), look(60, 300)), ['e18', 'e18', 'e18', null]);
+  assert.deepEqual(goes(line, look(84, 80), look(80, 80), look(70, 80)), ['e23', 'e20', null]);
+});
+
+test('where the images end before the place, the press goes to the last one on the way', async () => {
+  const line = await at('e22', east, {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(line, look(90, 60), look(90, 78), look(90, 98), look(270, 98)), ['e28', 'e29', 'e29', 'e12']);
+  const broken = east.filter(({ id }) => !/^e(19|2\d)$/.test(id) || id === 'e29');
+  const gap = await at('e15', broken, {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(gap, look(90, 60), look(90, 98)), ['e18', 'e18']);
+  const without = async (...ids: string[]): Promise<Setup> => at('e15', east.filter(({ id }) => !ids.includes(id)), {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(await without('e19', 'e20', 'e21'), look(90, 55), look(90, 62)), ['e18', 'e22']);
+  assert.deepEqual(goes(await without('e17', 'e18', 'e19', 'e20', 'e21', 'e22'), look(90, 80)), [null]);
+});
+
+test('a press on a house does not lead into the street behind it', async () => {
+  const corner = [...Array.from({ length: 8 }, (_, i) => [i * 10, 0]), ...Array.from({ length: 5 }, (_, i) => [70, 10 + i * 10]), ...Array.from({ length: 12 }, (_, i) => [60 - i * 10, 50])];
+  const block = corner.map(([x, y], i) => stub(`b${i}`, x!, y!, { sequenceId: 'b', capturedAt: secondsAfter(i) }));
+  const behind = Array.from({ length: 20 }, (_, i) => stub(`s${i}`, i * 10 - 100, -48, { sequenceId: 's', capturedAt: secondsAfter(9e5 + i) }));
+  const line = await at('b1', [...block, ...behind], {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(line, look(0, 50), look(20, 53), look(45, 71), look(180, 48), look(200, 51)), [null, null, null, null, null]);
+  assert.deepEqual(goes(line, look(90, 60), look(81, 61)), ['b7', 'b8']);
+});
+
+test('farther out a press also follows the passes that an arrow leads into and those that come by here', async () => {
+  const cross = Array.from({ length: 21 }, (_, i) => stub(`c${i}`, 4, i * 10 - 101, { sequenceId: 'c', capturedAt: secondsAfter(9e5 + i) }));
+  const older = Array.from({ length: 30 }, (_, i) => stub(`o${i}`, i * 10 - 148, 3, { sequenceId: 'o', capturedAt: secondsAfter(-9e6 + i) }));
+  const short = east.slice(0, 19);
+  const line = await at('e15', [...short, ...cross, ...older], {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.ok(line.nav.getLinks()!.some(({ kind, sequenceId }) => kind === 'branch' && sequenceId === 'c'));
+  assert.deepEqual(goes(line, look(3, 79), look(178, 81)), ['c18', 'c2']);
+  assert.deepEqual(goes(line, look(5, 45), look(175, 45), look(176, 59)), ['c15', 'c6', 'c4']);
+  assert.deepEqual(goes(line, look(88, 72), look(90, 44), look(270, 72)), ['o22', 'e18', 'e8']);
+  const few = Array.from({ length: 20 }, (_, i) => stub(`f${i}`, i * 16 - 152.5, 3, { sequenceId: 'f', capturedAt: secondsAfter(-9e6 + i) }));
+  const sparse = await at('e15', [...east.slice(14, 17), ...few], {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(sparse, look(270, 41), look(90, 40), look(270, 57)), ['f7', 'f12', 'f6']);
+  const bend = [39.5, 23.5, 7.5, -8.5, -24.5].map((x) => [x, 3]).concat([19, 35, 51].map((y) => [-24.5, y])).map(([x, y], i) => stub(`n${i}`, x!, y!, { sequenceId: 'n', capturedAt: secondsAfter(-9e6 + i) }));
+  assert.deepEqual(goes(await at('e15', [...east.slice(14, 17), ...bend], {}, { options: { ...quiet, clickToGo: 'ground' } }), look(325, 43)), ['n5']);
+});
+
+test('farther out a press also follows a street that the own sequence crosses, closes or comes back through', async () => {
+  const strict = { options: { ...quiet, clickToGo: 'ground' } } as const;
+  const drive = (name: string, places: number[][]): ImageStub[] => places.map(([x, y], i) => stub(`${name}${i}`, x!, y!, { sequenceId: name, capturedAt: secondsAfter(i) }));
+  const row = (count: number, place: (metres: number) => number[]): number[][] => Array.from({ length: count }, (_, i) => place(i * 10));
+  const crossing = drive('w', [...row(31, (d) => [d - 150, 0]), ...row(8, (d) => [150, 10 + d]), ...row(14, (d) => [140 - d, 80]), ...row(18, (d) => [4, 72 - d])]);
+  assert.deepEqual(goes(await at('w15', crossing, {}, strict), look(4, 60), look(176, 60), look(90, 60)), ['w54', 'w66', 'w21']);
+  const loop = drive('l', [...row(15, (d) => [60 + d, 0]), ...row(20, (d) => [200, 10 + d]), ...row(20, (d) => [190 - d, 200]), ...row(20, (d) => [0, 190 - d]), ...row(5, (d) => [10 + d, 0])]);
+  assert.deepEqual(goes(await at('l79', loop, {}, strict), look(90, 60), look(270, 42)), ['l5', 'l75']);
+  const back = drive('t', [...row(15, (d) => [d, 0]), ...row(25, (d) => [137 - d, 3])]);
+  assert.deepEqual(goes(await at('t5', back, {}, strict), look(90, 60), look(87, 66), look(270, 93)), ['t11', 't12', 't33']);
+});
+
+test('a camera that has waited on the way does not make the way longer', async () => {
+  const wait = Array.from({ length: 60 }, (_, i) => stub(`g${i}`, 20 + Math.cos(i * 2), Math.sin(i * 2), { sequenceId: 'e', capturedAt: secondsAfter(i + 17) }));
+  const later = east.slice(18).map((frame, i) => ({ ...frame, capturedAt: secondsAfter(i + 90) }));
+  const line = await at('e15', [...east.slice(0, 17), ...wait, ...later], {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(line, look(90, 43), look(90, 60), look(90, 98)), ['e19', 'e21', 'e25']);
+});
+
+test('beside the road there is no more to go to than at 30 m', async () => {
+  const street = Array.from({ length: 40 }, (_, i) => stub(`q${i}`, i * 5.2 - 104, 0, { sequenceId: 'q', capturedAt: secondsAfter(i) }));
+  const line = await at('q20', street, {}, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(line, look(62, 29), look(62, 31), look(62, 45), look(118, 60), look(62, 95)), [null, null, null, null, null]);
+  assert.deepEqual(goes(line, look(76, 31), look(76, 45), look(80, 98)), ['q26', 'q27', 'q31']);
+});
+
+test('what the road leads to is worked out anew for every image and with everything that becomes known', async () => {
+  const strict: ViewerOptions = { ...quiet, clickToGo: 'ground' };
+  const own = { getImage: async (id: string) => ({ ...nodeOf(east.find((item) => item.id === id)!), links: [toward(id === 'e15' ? 'e16' : 'e11', 90, 'next')] }) };
+  const line = await at('e15', east, own, { options: strict });
+  assert.deepEqual(goes(line, look(90, 60)), ['e21']);
+  await line.nav.moveTo('e10');
+  await settle();
+  assert.deepEqual(goes(line, look(90, 60)), ['e16']);
+
+  const older = Array.from({ length: 30 }, (_, i) => stub(`o${i}`, i * 10 - 148, 3, { sequenceId: 'o', capturedAt: secondsAfter(-9e6 + i) }));
+  const early = setup([...east.slice(0, 19), ...older], {}, { options: strict });
+  const { emit } = early.host;
+  const told: (string | null)[] = [];
+  early.host.emit = (type, sent) => {
+    emit.call(early.host, type, sent);
+    if (type === 'links') told.push(early.nav.groundClick(look(90, 72)));
+  };
+  await early.nav.moveTo('e15');
+  await settle();
+  assert.deepEqual([...told, early.nav.groundClick(look(90, 72))], ['o22', 'o22']);
+
+  let list = (): void => {};
+  const slow = { getSequence: (sequenceId: string) => new Promise<{ sequenceId: string; frames: ImageStub[] }>((resolve) => (list = () => resolve({ sequenceId, frames: east }))) };
+  const bare = await at('e15', east, slow, { bound: false, options: strict });
+  assert.deepEqual(goes(bare, look(90, 60)), [null]);
+  list();
+  await settle();
+  assert.deepEqual(goes(bare, look(90, 60)), ['e21']);
+});
+
+test('a press farther out does not go to an image that is gone', async () => {
+  const line = await at('e15', east, { getSequence: async (sequenceId) => ({ sequenceId, frames: east }) }, { options: { ...quiet, clickToGo: 'ground' } });
+  assert.deepEqual(goes(line, look(90, 61)), ['e21']);
+  line.graph.remove('e21');
+  await settle();
+  assert.deepEqual(goes(line, look(90, 61)), ['e22']);
+});
+
+test('a press farther out waits for the links unless the own sequence has an image there', async () => {
+  const older = Array.from({ length: 30 }, (_, i) => stub(`o${i}`, i * 10 - 148, 3, { sequenceId: 'o', capturedAt: secondsAfter(-9e6 + i) }));
+  const all = [...east.slice(0, 20), ...older];
+  const graph = graphFrom(all);
+  let answer = (): void => {};
+  const held = { getLinks: (id: string) => new Promise<ReturnType<typeof graph.links> & {}>((resolve) => (answer = () => resolve(graph.links(id)!))) };
+  const { nav, host } = await at('e15', all, { ...held, capabilities: { ...capabilities, links: 'server' } }, { graph, options: { ...quiet, doubleClickZoom: false } });
+  assert.equal(nav.getLinks(), null);
+  nav.press(event(look(90, 71)));
+  await settle();
+  assert.deepEqual(host.of('sceneclick'), []);
+  answer();
+  await settle();
+  assert.equal(last(host.of('sceneclick')).targetImageId, 'o22');
+  const second = await at('e10', all, { ...held, capabilities: { ...capabilities, links: 'server' } }, { graph, options: { ...quiet, doubleClickZoom: false } });
+  second.nav.press(event(look(90, 71)));
+  assert.equal(last(second.host.of('sceneclick')).targetImageId, 'e17');
 });
 
 test('an image counts within 10 m of the spot, and only when it is nearer to it than the camera', async () => {
@@ -441,7 +562,7 @@ test('a pair is one while its presses are still being looked up', async () => {
   assert.deepEqual(host.of('sceneclick').map(({ targetImageId }) => targetImageId), [null, null]);
 });
 
-test('the cursor follows the ground up to 60 m and says where a press would move', async () => {
+test('the cursor follows the ground up to 100 m and says where a press would move', async () => {
   const { nav, host } = await at('e15', east, {}, { options: { ...quiet, clickToGo: 'ground' } });
   const hover = (point: Unprojected | null): string | null => {
     const { length } = host.cursors;
@@ -452,8 +573,9 @@ test('the cursor follows the ground up to 60 m and says where a press would move
   assert.equal(hover(null), 'untouched');
   assert.equal(hover(look(90, 20)), 'go 90 20');
   assert.equal(hover(look(0, 20)), 'none 0 20');
-  assert.equal(hover(look(90, 59)), 'go 90 59');
-  assert.equal(hover(look(90, 61)), null);
+  assert.equal(hover(look(90, 99)), 'go 90 99');
+  assert.equal(hover(look(0, 99)), 'none 0 99');
+  assert.equal(hover(look(90, 101)), null);
   assert.equal(hover(sky(90)), 'untouched');
   assert.equal(hover(look(90, 3)), 'none 90 3');
   assert.equal(hover(null), null);
@@ -505,13 +627,14 @@ test('the cursor and the press agree all over the town, and the cursor asks for 
   const nav = createNavigator(host, provider, quiet);
   const drive = sequence('main-east').points.map(({ id }) => String(id));
   let own = 0;
+  let far = 0;
   for (const id of drive.filter((_, i) => i % 9 === 4)) {
     await nav.moveTo(id);
     await settle();
     const image = nav.getImage()!;
     const before = requests;
     for (let bearing = 0; bearing < 360; bearing += 15) {
-      for (const distance of [2, 6, 12, 25, 45]) {
+      for (const distance of [2, 6, 12, 25, 45, 70, 95]) {
         const point = look(bearing, distance);
         const target = nav.groundClick(point);
         nav.groundHover(point);
@@ -520,12 +643,13 @@ test('the cursor and the press agree all over the town, and the cursor asks for 
         const link = nav.getLinks()!.find(({ imageId }) => imageId === target);
         if (link && angleDiff(link.bearing, bearing) <= 30) continue;
         const spot = metresBetween(image.lngLat, world.node(target)!.lngLat);
-        assert.ok(spot <= 40);
+        assert.ok(spot <= Math.max(40, distance + 10));
+        if (spot > 40) far++;
         if (drive.includes(target)) own++;
       }
     }
     assert.equal(requests, before);
   }
-  assert.ok(own > 20);
+  assert.ok(own > 20 && far > 20);
   nav.destroy();
 });

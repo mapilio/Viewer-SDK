@@ -133,6 +133,6 @@ The core runs under the same [strict policy](../privacy-and-security.md#content-
 
 ## Size
 
-The core is 41.2 kB<!-- size: core --> with gzip and the full viewer 93.8 kB<!-- size: index -->, measured on 25 December 2026 with `npm run size` for version 0.1.0. Neither needs a style sheet or another package.
+The core is 41.2 kB<!-- size: core --> with gzip and the full viewer 94.4 kB<!-- size: index -->, measured on 25 December 2026 with `npm run size` for version 0.1.0. Neither needs a style sheet or another package.
 
 Next: [Performance](../performance.md).

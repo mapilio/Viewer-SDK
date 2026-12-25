@@ -560,10 +560,10 @@ export function mountUi(
     }
     sync();
   });
-  on('sceneclick', ({ targetImageId, ground }) => {
+  on('sceneclick', ({ targetImageId, pitch }) => {
     const { clickToGo = true } = options;
     // Not at once: the press may be the first of two, which zoom.
-    if (targetImageId === null && (clickToGo === true || (clickToGo && ground))) nowhere.restart();
+    if (targetImageId === null && (clickToGo === true || (clickToGo && host.onGround(pitch)))) nowhere.restart();
     else nowhere.stop();
   });
   on('gesturehint', ({ kind }) => tell(kind === 'touch' ? say('Hint.Touch') : say('Hint.Wheel', { key: /Mac/.test(win.navigator.platform) ? '⌘' : say('Key.Control') })));

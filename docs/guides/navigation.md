@@ -28,17 +28,19 @@ A flat photo shows only the arrows that point somewhere inside the picture.
 
 ## Pressing on the picture
 
-A press on the road goes to the image near that spot. A press anywhere else takes one step in that direction. In detail:
+A press on the road goes to the image near that spot, up to 100 m away. A press anywhere else takes one step in that direction. Under a mouse pointer, a circle on the ground shows the spot and how far away it is. In detail:
 
 1. A press on an overlay, an arrow or a button belongs to that and moves nothing else.
-2. A press on the ground looks for images within 10 m of the spot. The spot counts as 30 m away at most. Only images that bring you nearer to it are taken.
+2. A press on the ground looks for images within 10 m of the spot. Only images that bring you nearer to it are taken.
 3. Among those the sequence you are in comes first, then sequences that an arrow leads to, then all others. The nearest one wins.
-4. If there is none, or the press was above the horizon, it follows the link that is nearest in direction, up to 60° to either side.
-5. If there is no such link either, nothing moves, and the viewer says "No photo here".
+4. Farther away than 30 m only images count that the road leads to, so that a press on a house does not take you to the street behind it. If none of them is near the spot, the last one within 10 m of the line to it is taken.
+5. If the road leads to none, or the spot is farther away than 100 m, the spot counts as 30 m away in that direction.
+6. If there is no image near the spot, or the press was above the horizon, it follows the link that is nearest in direction, up to 60° to either side.
+7. If there is no such link either, nothing moves, and the viewer says "No photo here".
 
 Ground is known for panoramas, and for flat photos whose field of view was measured or comes from a table of cameras. Over all other flat photos every press counts as one above the horizon. With an unknown direction (`pose.tier` is `'none'`) a press never moves.
 
-`clickToGo: 'ground'` leaves out step 4. `clickToGo: false` switches all of it off, while the arrows go on working. The `sceneclick` event comes either way, so you can give a press a meaning of your own:
+`clickToGo: 'ground'` leaves out step 6, and a press that is not on the ground stays without an answer. `clickToGo: false` switches all of it off, while the arrows go on working. The `sceneclick` event comes either way, so you can give a press a meaning of your own:
 
 ```js
 import { Viewer } from '@mapilio/viewer';
@@ -46,11 +48,11 @@ import { Viewer } from '@mapilio/viewer';
 const viewer = new Viewer({ container: 'viewer', image: '7490662', clickToGo: false });
 
 viewer.on('sceneclick', ({ bearing, ground }) => {
-  console.log(Math.round(bearing), ground ? `${ground.distance.toFixed(1)} m away` : 'not on the ground');
+  console.log(Math.round(bearing), ground ? `${ground.distance.toFixed(1)} m away` : 'no ground within 30 m');
 });
 ```
 
-With `clickToGo` on, the event also has `targetImageId`, the image that the press leads to.
+`ground` is a measurement, so it ends at 30 m, where a pixel begins to cover too much of the road. A press reaches farther. With `clickToGo` on, the event also has `targetImageId`, the image that the press leads to.
 
 A press waits a quarter of a second for a second one, because a double click zooms. `doubleClickZoom: false` removes the wait.
 

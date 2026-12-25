@@ -186,16 +186,26 @@ test('a press on the ground that leads nowhere is answered, unless it begins som
   await open(page);
   await expect(button(page, 'Next photo')).toBeVisible();
   const hint = part(page, 'hint');
-  const press = (more = false): Promise<void> =>
-    page.evaluate((isDouble) => {
-      const { mock } = window.uiBench.viewer;
-      mock.emit('sceneclick', { point: { x: 1, y: 1 }, bearing: 0, pitch: -10, ground: [0, 0], lngLat: [0, 0], targetImageId: null } as never);
-      if (isDouble) mock.look({ fov: 60 });
-    }, more);
+  const press = (more = false, pitch = -10): Promise<void> =>
+    page.evaluate(
+      ([isDouble, down]) => {
+        const { mock } = window.uiBench.viewer;
+        mock.emit('sceneclick', { point: { x: 1, y: 1 }, bearing: 0, pitch: down, ground: null, targetImageId: null } as never);
+        if (isDouble) mock.look({ fov: 60 });
+      },
+      [more, pitch] as const,
+    );
   await press(true);
   await page.waitForTimeout(500);
   await expect(hint).toBeHidden();
   await press();
+  await expect(hint).toHaveText('No photo here');
+  await expect(hint).toBeHidden({ timeout: 5000 });
+  await set(page, { clickToGo: 'ground' });
+  await press(false, 5);
+  await page.waitForTimeout(500);
+  await expect(hint).toBeHidden();
+  await press(false, -2);
   await expect(hint).toHaveText('No photo here');
   await expect(hint).toBeHidden({ timeout: 5000 });
   await set(page, { clickToGo: false });

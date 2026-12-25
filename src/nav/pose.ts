@@ -109,7 +109,7 @@ export const canWalk = (a: ImageNode, b: PosedNode, distance: number): boolean =
   [a, b].every(({ pose }) => pose.tier !== 'none' && pose.travelBearing !== null);
 
 /** Metres between two frames of a sequence from which something is missing there. */
-const BREAK = 60;
+export const BREAK = 60;
 
 /** Whether a sequence leads from one of its frames to another without a break. */
 export function isConnected(frames: readonly ImageStub[], ...ends: [ImageId, ImageId]): boolean {

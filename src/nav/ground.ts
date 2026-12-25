@@ -1,16 +1,37 @@
 // What lies on the ground around the camera: the arrows for the ways out of an image, and the image that a press on a
 // place means.
 
-import { angleDiff, RAD } from '../shared/angles.ts';
-import { fromLocal, localFrame, metresBetween } from '../shared/local.ts';
-import type { GroundMarker, ImageNode, ImageStub, LngLat, NavLink } from '../types/index.ts';
-import { hiddenRadius, inPhoto, poseFeatures } from './pose.ts';
+import { angleDiff, clamp, RAD } from '../shared/angles.ts';
+import { fromLocal, localFrame, metresBetween, toLocal } from '../shared/local.ts';
+import type { GroundMarker, ImageId, ImageNode, ImageStub, LngLat, NavLink } from '../types/index.ts';
+import { BREAK, hiddenRadius, inPhoto, poseFeatures } from './pose.ts';
 
-/** A press on ground farther out than this counts as one at this distance, in metres. */
+/** Metres to the farthest ground that can be pointed at. Beyond it, so near to the horizon, a pixel covers many of them. */
+export const SIGHT = 100;
+
+/** A press on ground farther out than this follows the road. Where none leads there it counts as one at this distance, in metres. */
 export const GROUND_REACH = 30;
 
 /** A press goes to an image within this many metres of the place. */
 export const SNAP = 10;
+
+/** The road leads to an image when the way along it is at most this many times as long as the straight line. */
+const DETOUR = 1.3;
+
+/** Metres that the camera has to move before they count as way: while it stands still, it seems to wander. */
+const STRIDE = 4;
+
+/** Metres east and north of the camera. */
+type Spot = readonly [east: number, north: number];
+
+const between = ([x, y]: Spot, [u, v]: Spot): number => Math.hypot(u - x, v - y);
+
+/** The point of the line from `a` to `b` that is nearest to the camera. */
+function footOf([x, y]: Spot, b: Spot): Spot {
+  const [u, v] = [b[0] - x, b[1] - y];
+  const t = clamp(-(x * u + y * v) / (u * u + v * v || 1), 0, 1);
+  return [x + t * u, y + t * v];
+}
 
 /** The arrow for a way out. */
 export interface Arrow extends Pick<GroundMarker, 'id' | 'bearing' | 'distance' | 'kind'> {
@@ -74,6 +95,78 @@ export function imageAt(
     const cost = distance + rank(stub) * 2 * SNAP;
     if (stub.id === image.id || !(distance <= SNAP && distance < reach && cost < least)) continue;
     best = stub;
+    least = cost;
+  }
+  return best;
+}
+
+/** An image that the road leads to. */
+export interface Stop {
+  id: ImageId;
+  at: Spot;
+  /** It is of the pass that the camera is in. */
+  own: boolean;
+}
+
+/**
+ * The images farther out that the road leads to: those of the current pass, and those of the passes that `ways` lead
+ * into. An image in the street behind the houses is none of them, for the way there is longer than it looks.
+ */
+export function stopsOf(
+  { id, lngLat, sequence }: ImageNode,
+  ways: readonly Pick<NavLink, 'imageId' | 'sequenceId'>[],
+  framesOf: (sequenceId: string) => readonly ImageStub[],
+): Stop[] {
+  const camera = localFrame(lngLat);
+  const stops: Stop[] = [];
+  const met = new Set<ImageId>();
+  for (const { imageId, sequenceId } of [{ imageId: id, sequenceId: sequence?.id }, ...ways]) {
+    // What a walk has come by needs no walk of its own. Another part of the same sequence does.
+    if (sequenceId == null || met.has(imageId)) continue;
+    const frames = framesOf(sequenceId);
+    const from = frames.findIndex((frame) => frame.id === imageId);
+    for (const by of [1, -1]) {
+      let nearest = Infinity;
+      let way = 0;
+      let corner: Spot | undefined;
+      let last: Spot | undefined;
+      for (let i = from; frames[i]; i += by) {
+        const frame = frames[i]!;
+        const at = toLocal(camera, frame.lngLat);
+        if (last && between(last, at) > BREAK) break;
+        last = at;
+        // Another pass is joined where it comes nearest to the camera.
+        const foot = footOf(corner ?? at, at);
+        const off = Math.hypot(...foot);
+        const step = between(corner ?? at, at);
+        if (off < nearest) [nearest, way, corner] = [off, off + between(foot, at), at];
+        else if (step >= STRIDE) [way, corner] = [way + step, at];
+        const straight = Math.hypot(...at);
+        if (way > DETOUR * (SIGHT + SNAP)) break;
+        if (way > DETOUR * straight) continue;
+        met.add(frame.id);
+        if (straight >= GROUND_REACH - SNAP) stops.push({ id: frame.id, at, own: imageId === id });
+      }
+    }
+  }
+  return stops;
+}
+
+/**
+ * The stop that a press on a place farther out goes to, and how far from the place it is: the nearest one. Where there
+ * is none near the place, that is the last one along the line from 30 m out to it. The current pass comes first.
+ */
+export function stopAt(stops: readonly Stop[], bearing: number, distance: number): { id: ImageId; off: number } | null {
+  const [east, north] = [Math.sin(bearing * RAD), Math.cos(bearing * RAD)];
+  let best: { id: ImageId; off: number } | null = null;
+  let least = Infinity;
+  for (const { id, at: [x, y], own } of stops) {
+    const along = x * east + y * north;
+    const beside = x * north - y * east;
+    const off = Math.hypot(along - distance, beside);
+    const cost = own ? off : off + 2 * SNAP;
+    if (Math.hypot(along - clamp(along, GROUND_REACH, distance), beside) > SNAP || cost >= least) continue;
+    best = { id, off };
     least = cost;
   }
   return best;

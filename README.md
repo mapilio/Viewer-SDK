@@ -152,15 +152,15 @@ Sizes of the 0.1.0 build on 25 December 2026, minified and gzipped at level 9, f
 <!-- sizes -->
 | Entry or file | gzip, bytes | What it is |
 | --- | --- | --- |
-| `@mapilio/viewer` | 93,778 | Viewer, interface, overlays, Mapilio provider |
-| `@mapilio/viewer/core` | 41,237 | The picture without an interface |
-| `@mapilio/viewer/providers` | 6,723 | The other providers, on top of the viewer |
-| `@mapilio/viewer/element` | 1,680 | Custom element, on top of the viewer |
+| `@mapilio/viewer` | 94,363 | Viewer, interface, overlays, Mapilio provider |
+| `@mapilio/viewer/core` | 41,250 | The picture without an interface |
+| `@mapilio/viewer/providers` | 6,734 | The other providers, on top of the viewer |
+| `@mapilio/viewer/element` | 1,689 | Custom element, on top of the viewer |
 | `@mapilio/viewer/react` | 1,077 | React component, on top of the viewer |
 | `@mapilio/viewer/map` | 1,998 | Map adapter |
 | `@mapilio/viewer/embed` | 2,955 | Client for the embed page |
-| `mapilio-viewer.min.js` | 97,901 | Script tag: viewer, element, lists of files |
-| `mapilio-viewer-core.min.js` | 41,539 | Script tag: core only |
+| `mapilio-viewer.min.js` | 98,499 | Script tag: viewer, element, lists of files |
+| `mapilio-viewer-core.min.js` | 41,551 | Script tag: core only |
 <!-- /sizes -->
 
 ### Next to other viewers
@@ -169,7 +169,7 @@ Script and styles, gzip level 9. The figure of this viewer is the one in the tab
 
 | | This viewer 0.1.0 | [MapillaryJS](https://github.com/mapillary/mapillary-js) 4.1.2 | [Panoramax web viewer](https://gitlab.com/panoramax/clients/web-viewer) 5.3.1 | [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/) 5.15.1 | [Pannellum](https://pannellum.org/) 2.5.7 |
 | --- | --- | --- | --- | --- | --- |
-| Script and styles, gzip | 97,901<!-- size: mapilio-viewer.min.js --> | 295,633 | 524,445 | 191,873 | 20,675 |
+| Script and styles, gzip | 98,499<!-- size: mapilio-viewer.min.js --> | 295,633 | 524,445 | 191,873 | 20,675 |
 | `dependencies` in the package | 0 | 18 | 17 | 1 | 0 |
 | WebGL | 2 | 2 or 1 | 2 | 2 | 1 |
 | Type declarations in the package | Yes | Yes | No | Yes | No |

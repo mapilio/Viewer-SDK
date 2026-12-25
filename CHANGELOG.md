@@ -9,7 +9,7 @@ The first version.
 ### Added
 
 - `Viewer` for 360° panoramas and flat photos, drawn with WebGL 2, with an interface: attribution, dates, previous, play and next, compass, zoom, HD, full screen, share, and a list of keys.
-- Moving through a street: arrows on the road, a press on the ground or in a direction, keys, and photos of the same place from other days.
+- Moving through a street: arrows on the road, a press on the ground up to 100 m away or in a direction, keys, and photos of the same place from other days.
 - Playback at 8, 16 or 32 metres of road per second. Where images lie close together or come slowly, it leaves some out and keeps its speed.
 - HD while the connection is good, with a button and the option `quality` to turn it on and off, `getQuality()` and the event `quality`.
 - Marking of faces and number plates that are not blurred. `mapilio()` passes the requests on, `onBlurRequest` hands them to your application, and a provider of your own takes them with `requestBlur()`.
