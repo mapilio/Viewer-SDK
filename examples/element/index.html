@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom element</title>
+<link rel="stylesheet" href="../style.css">
+<body>
+<!-- What stands inside is shown when the element cannot show an image. -->
+<mapilio-viewer class="street" image="7490662" theme="auto" units="metric">
+  <a href="https://mapilio.com/app?pId=7490662">Open this image on Mapilio</a>
+</mapilio-viewer>
+<div class="bar">
+  <label>Controls
+    <select id="ui">
+      <option>full</option>
+      <option>minimal</option>
+      <option>none</option>
+    </select>
+  </label>
+  <p id="caption" role="status">Loading</p>
+</div>
+<script type="module" src="../../dist/esm/element.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

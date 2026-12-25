@@ -1,0 +1,14 @@
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 16px/1.5 system-ui, sans-serif; color: #1f2328; background: #fff; }
+
+/* A viewer fills its container, so the container needs a height of its own. */
+.street { flex: 1; min-height: 0; }
+mapilio-viewer.street { aspect-ratio: auto; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+.bar p { margin: 0; }
+button, select { min-height: 36px; padding: 0 12px; font: inherit; }
+
+.halves { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.halves > * { min-width: 0; min-height: 0; }
+@media (max-width: 640px) { .halves { grid-template: 1fr 1fr / 1fr; } }

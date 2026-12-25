@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer, development page</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: minmax(0, 1fr) auto 11rem; background: #14181c; color: #e6eaee; font: 14px/1.5 system-ui, sans-serif; }
+  #street { min-width: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem .8rem; border-block: 1px solid #2c343b; }
+  button { min-height: 2.5rem; padding: 0 .9rem; border: 1px solid #46525d; border-radius: 6px; background: #222a31; color: inherit; font: inherit; }
+  button:hover { background: #2e3841; }
+  button:focus-visible { outline: 2px solid #ffd65a; outline-offset: 2px; }
+  #readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; padding: .6rem .8rem; }
+  pre { margin: 0; overflow: auto; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<div id="street"></div>
+<nav aria-label="Viewer">
+  <button data-do="prev">Previous</button>
+  <button data-do="next">Next</button>
+  <button data-do="play">Play</button>
+  <button data-do="left">Turn left</button>
+  <button data-do="right">Turn right</button>
+  <button data-do="up">Look up</button>
+  <button data-do="down">Look down</button>
+  <button data-do="in">Zoom in</button>
+  <button data-do="out">Zoom out</button>
+</nav>
+<div id="readout"><pre id="state"></pre><pre id="events" tabindex="0" aria-label="Events"></pre></div>
+<script type="module" src="./main.ts"></script>
+</html>

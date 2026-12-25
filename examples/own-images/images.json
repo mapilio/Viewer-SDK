@@ -1,0 +1,12 @@
+[
+  { "id": "north-1", "url": "../pictures/north-1.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-39.9999778, 45], "bearing": 0, "sequenceId": "north", "capturedAt": "2024-05-14T10:20:00Z" },
+  { "id": "north-2", "url": "../pictures/north-2.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-39.9999778, 45.000072], "bearing": 0, "sequenceId": "north", "capturedAt": "2024-05-14T10:21:00Z" },
+  { "id": "north-3", "url": "../pictures/north-3.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-39.9999778, 45.000144], "bearing": 0, "sequenceId": "north", "capturedAt": "2024-05-14T10:22:00Z" },
+  { "id": "north-4", "url": "../pictures/north-4.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-39.9999778, 45.000216], "bearing": 0, "sequenceId": "north", "capturedAt": "2024-05-14T10:23:00Z" },
+  { "id": "north-5", "url": "../pictures/north-5.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-39.9999778, 45.0002879], "bearing": 0, "sequenceId": "north", "capturedAt": "2024-05-14T10:24:00Z" },
+  { "id": "south-1", "url": "../pictures/south-1.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-40.0000222, 45.0002879], "bearing": 180, "sequenceId": "south", "capturedAt": "2026-06-02T15:40:00Z" },
+  { "id": "south-2", "url": "../pictures/south-2.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-40.0000222, 45.000216], "bearing": 180, "sequenceId": "south", "capturedAt": "2026-06-02T15:41:00Z" },
+  { "id": "south-3", "url": "../pictures/south-3.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-40.0000222, 45.000144], "bearing": 180, "sequenceId": "south", "capturedAt": "2026-06-02T15:42:00Z" },
+  { "id": "south-4", "url": "../pictures/south-4.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-40.0000222, 45.000072], "bearing": 180, "sequenceId": "south", "capturedAt": "2026-06-02T15:43:00Z" },
+  { "id": "south-5", "url": "../pictures/south-5.png", "projection": "equirectangular", "width": 2048, "height": 1024, "lngLat": [-40.0000222, 45], "bearing": 180, "sequenceId": "south", "capturedAt": "2026-06-02T15:44:00Z" }
+]
