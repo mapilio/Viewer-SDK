@@ -1,0 +1,4 @@
+body { margin: 0; }
+#here { width: 640px; }
+.short { height: 100px; }
+.narrow { height: 100px; margin: 0 20px; }

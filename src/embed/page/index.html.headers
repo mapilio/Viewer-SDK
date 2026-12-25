@@ -1,0 +1,6 @@
+{
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src https://cdn.mapilio.com; connect-src https://cdn.mapilio.com https://geo.mapilio.com https://end.mapilio.com; base-uri 'none'; form-action 'none'",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+  "Cross-Origin-Resource-Policy": "cross-origin",
+  "Cache-Control": "max-age=300"
+}

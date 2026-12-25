@@ -1,0 +1,5 @@
+{
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; frame-src http:; require-trusted-types-for 'script'",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+  "Cross-Origin-Opener-Policy": "same-origin"
+}

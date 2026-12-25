@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Device report</title>
+<style>
+  html, body { margin: 0; background: #14181c; color: #e6eaee; font: 18px/1.5 system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #status { position: fixed; inset: auto 0 0 0; margin: 0; padding: .8rem 1rem; background: #14181cdd; }
+  #result { padding: 1rem; }
+  pre { margin: 1rem 0; font: 18px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  button { min-height: 48px; margin-right: .5rem; padding: 0 1.2rem; border: 0; border-radius: 8px; background: #ffd65a; color: #14181c; font: inherit; }
+</style>
+<div id="stage"></div>
+<p id="status" role="status">Starting</p>
+<main id="result" hidden>
+  <button id="copy">Copy</button><button id="again">Run again</button>
+  <pre id="report"></pre>
+</main>
+<!-- script -->
+</html>

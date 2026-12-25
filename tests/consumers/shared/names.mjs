@@ -1,0 +1,28 @@
+// What a host may import from each entry, as documented.
+export const NAMES = {
+  '@mapilio/viewer': [
+    'Box',
+    'CustomLayer',
+    'DetectionsLayer',
+    'GeoJsonLayer',
+    'Marker',
+    'Overlay',
+    'Polygon',
+    'Polyline',
+    'Viewer',
+    'ViewerError',
+    'applyUrlState',
+    'formatUrlState',
+    'isViewerError',
+    'parseUrlState',
+    'version',
+  ],
+  '@mapilio/viewer/core': ['CoreViewer', 'CustomLayer', 'Marker', 'ViewerError', 'mapilioFileUrl', 'mapilioSource'],
+  '@mapilio/viewer/providers': ['mapilio', 'mapilioApi', 'stac', 'staticProvider', 'withClientGraph'],
+  '@mapilio/viewer/element': ['MapilioViewerElement'],
+  '@mapilio/viewer/react': ['MapilioViewer'],
+  '@mapilio/viewer/map': ['attachMap'],
+  '@mapilio/viewer/embed': ['connectEmbed', 'createEmbed'],
+  '@mapilio/viewer/locales/en': ['default', 'en'],
+  '@mapilio/viewer/locales/tr': ['default', 'tr'],
+};

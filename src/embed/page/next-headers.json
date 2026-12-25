@@ -1,0 +1,36 @@
+[
+  {
+    "source": "/embed/v1:page(/|/index.html)?",
+    "headers": [
+      {
+        "key": "Content-Security-Policy",
+        "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src https://cdn.mapilio.com; connect-src https://cdn.mapilio.com https://geo.mapilio.com https://end.mapilio.com; base-uri 'none'; form-action 'none'"
+      },
+      {
+        "key": "Cross-Origin-Embedder-Policy",
+        "value": "require-corp"
+      },
+      {
+        "key": "Cross-Origin-Resource-Policy",
+        "value": "cross-origin"
+      },
+      {
+        "key": "Cache-Control",
+        "value": "max-age=300"
+      }
+    ]
+  },
+  {
+    "source": "/embed/v1/:script(embed-\\w+\\.js)",
+    "headers": [
+      {
+        "key": "Cross-Origin-Resource-Policy",
+        "value": "cross-origin"
+      },
+      {
+        "key": "Cache-Control",
+        "value": "public, max-age=31536000, immutable"
+      }
+    ]
+  }
+]

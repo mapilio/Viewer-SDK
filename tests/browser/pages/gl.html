@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WebGL 2 check</title>
+<canvas id="c" width="64" height="64"></canvas>
+<script>
+  const gl = document.getElementById('c').getContext('webgl2');
+  window.result = gl
+    ? { webgl2: true, maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE), maxLayers: gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) }
+    : { webgl2: false };
+</script>
