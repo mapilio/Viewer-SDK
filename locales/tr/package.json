@@ -1,0 +1,5 @@
+{
+  "main": "../../dist/cjs/locales/tr.cjs",
+  "module": "../../dist/esm/locales/tr.js",
+  "types": "../../dist/types/locales/tr.d.ts"
+}

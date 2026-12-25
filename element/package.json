@@ -1,0 +1,5 @@
+{
+  "main": "../dist/cjs/element.cjs",
+  "module": "../dist/esm/element.js",
+  "types": "../dist/types/entries/element.d.ts"
+}

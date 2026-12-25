@@ -1,0 +1,5 @@
+{
+  "main": "../dist/cjs/providers.cjs",
+  "module": "../dist/esm/providers.js",
+  "types": "../dist/types/entries/providers.d.ts"
+}

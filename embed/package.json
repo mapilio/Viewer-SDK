@@ -1,0 +1,5 @@
+{
+  "main": "../dist/cjs/embed.cjs",
+  "module": "../dist/esm/embed.js",
+  "types": "../dist/types/entries/embed.d.ts"
+}

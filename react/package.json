@@ -1,0 +1,5 @@
+{
+  "main": "../dist/cjs/react.cjs",
+  "module": "../dist/esm/react.js",
+  "types": "../dist/types/entries/react.d.ts"
+}

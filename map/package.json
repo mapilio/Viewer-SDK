@@ -1,0 +1,5 @@
+{
+  "main": "../dist/cjs/map.cjs",
+  "module": "../dist/esm/map.js",
+  "types": "../dist/types/entries/map.d.ts"
+}
