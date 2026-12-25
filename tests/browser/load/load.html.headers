@@ -1,0 +1,1 @@
+{ "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src https://cdn.example.invalid blob: data:" }
