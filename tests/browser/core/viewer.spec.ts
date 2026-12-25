@@ -1221,8 +1221,12 @@ test('a walk takes its time, hides what is drawn over the picture and leaves the
       const start = performance.now();
       const shown = await bench.show(second, { keepView: true, transition });
       const time = performance.now() - start;
+      let arrival = -1;
+      while (arrival < 0 || !bench.log.includes('drawn', arrival)) {
+        await bench.wait(20);
+        arrival = bench.log.findIndex((line) => line.startsWith('load '));
+      }
       await bench.wait(200);
-      const arrival = bench.log.findIndex((line) => line.startsWith('load '));
       const [onTheWay, after] = [bench.log.slice(0, arrival), bench.log.slice(arrival)].map((lines) => lines.filter((line) => line === 'drawn').length);
       return { shown, time, states, walking, onTheWay, after, pixel: await bench.pixel(), bearing: core.getView().bearing };
     },
