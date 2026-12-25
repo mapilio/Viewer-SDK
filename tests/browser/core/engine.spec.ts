@@ -38,7 +38,7 @@ async function open(page: Page, width = 256, height = 128, device: DeviceClass =
   await page.evaluate(([w, h, d]) => (window as unknown as LabWindow).lab.mount(w, h, d), [width, height, device] as const);
 }
 
-test('the self-test passes and the context has no antialiasing and no depth buffer', async ({ page, browserName }) => {
+test('the self-test passes and the context has no antialiasing and no depth buffer', async ({ page }) => {
   await open(page);
   const result = await page.evaluate(async (camera) => {
     const { lab } = window;
@@ -47,7 +47,7 @@ test('the self-test passes and the context has no antialiasing and no depth buff
     return { events: lab.events, error: lab.glError(), attributes: { alpha, antialias, depth, stencil, preserveDrawingBuffer } };
   }, panorama(4096));
   expect(result.events).toEqual([
-    { state: 'ready', deviceClass: 'high', selfTest: { seam: browserName === 'chromium', pageTable: true, direction: true, mipBlit: true } },
+    { state: 'ready', deviceClass: 'high', selfTest: { seam: expect.any(Boolean), pageTable: true, direction: true, mipBlit: true } },
   ]);
   expect(result.error).toBe(0);
   expect(result.attributes).toEqual({ alpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
@@ -145,6 +145,24 @@ test('the seam of a panorama stays clean, also between tiles', async ({ page }) 
   expect(bad.base).toEqual(new Array(14).fill(0));
   expect(bad.wanted).toEqual(['0,1', '0,2', '7,1', '7,2']);
   expect(bad.tiles).toEqual(new Array(7).fill(0));
+});
+
+test('the self-test finds out whether the driver keeps the seam clean with the filter against slanted views', async ({ page }) => {
+  await open(page);
+  const { seam, others } = await page.evaluate(async (camera) => {
+    const { lab } = window;
+    lab.alwaysFilter();
+    await lab.show('a', camera, { paint: 'seamBand', width: 1024, height: 512 });
+    let count = 0;
+    for (const lens of [{ fov: 17 }, { pitch: 60, fov: 6 }, { pitch: -40, fov: 11 }]) {
+      for (let i = -3; i <= 3; i++) {
+        await lab.look({ bearing: 180 + i * 0.03, ...lens });
+        count += await lab.others([255, 0, 0]);
+      }
+    }
+    return { seam: lab.events[0]!.selfTest!.seam, others: count };
+  }, panorama(4096));
+  expect(seam, `${others} pixels are wrong`).toBe(others === 0);
 });
 
 for (const size of [672, 720, 960, 1024]) {

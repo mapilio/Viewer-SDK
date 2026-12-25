@@ -1,5 +1,6 @@
 // The page of engine.spec.ts: an engine without a viewer, pictures with known colours, and counters on WebGL calls.
 
+import { ANISOTROPY } from '../../../../src/core/gl/context.ts';
 import { createEngine } from '../../../../src/core/gl/renderer.ts';
 import type { Engine } from '../../../../src/core/gl/renderer.ts';
 import type { TileRef } from '../../../../src/core/internal.ts';
@@ -56,9 +57,11 @@ const { texParameteri, texParameterf } = gl;
 gl.texParameteri = function (target, name, value) {
   texParameteri.call(this, target, name, plain && name === this.TEXTURE_MIN_FILTER ? this.LINEAR : value);
 };
-gl.texParameterf = function (...args) {
-  if (!plain) texParameterf.apply(this, args);
-  filters.push(args[2]);
+/** Filters every base that comes from now on, also where the engine does not want it. */
+let always = false;
+gl.texParameterf = function (target, name, value) {
+  if (!plain) texParameterf.call(this, target, name, always ? ANISOTROPY : value);
+  filters.push(value);
 };
 const filters: number[] = [];
 
@@ -318,6 +321,10 @@ export const lab = {
   },
 
   strained: () => engine.strained,
+
+  alwaysFilter(): void {
+    always = true;
+  },
 
   withoutMips(): void {
     plain = true;

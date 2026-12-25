@@ -81,7 +81,7 @@ pixel ──lens──> direction ──rotation──> direction in the image �
 
 Lines stay exact at every zoom, because there are no triangles that approximate a sphere. Panoramas and flat photos go through the same steps, only the last one differs. Wide views can bend: beyond 90° the lens moves from a straight perspective towards a stereographic one, so the corners do not stretch.
 
-The same formulas exist in [`core/math`](../src/core/math) for the CPU, which needs them for clicks and overlays. Whoever changes one has to change the other. A self-test at the start draws four small pictures and compares their pixels. If a driver gets them wrong, the viewer goes into static mode.
+The same formulas exist in [`core/math`](../src/core/math) for the CPU, which needs them for clicks and overlays. Whoever changes one has to change the other. A self-test at the start draws four small pictures and compares their pixels. If a driver gets the directions or the tiles wrong, the viewer goes into static mode. If only the seam of a panorama is wrong, it does without anisotropic filtering.
 
 The programs are compiled in up to four variants, with and without flat photos and a second image, because a slow GPU pays for code it does not use.
 

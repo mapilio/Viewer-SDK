@@ -364,14 +364,15 @@ export function selfTest(gl: WebGL2RenderingContext, draw: Draw, blit: MipBlit):
   };
   const is = (rgb: Uint8Array, colour: Rgb, tolerance = 2): boolean => colour.every((value, i) => Math.abs(value - rgb[i]!) <= tolerance);
 
-  // 1. Red is the finest level and blue every other: around the seam nothing may turn blue.
+  // 1. Only the finest level is red, and only next to the seam. A driver that takes the jump of u there for a distance
+  // picks a coarse level or colours from far away, and either of them is blue.
   const levels = 7;
   const seam = keep(newTexture(gl, gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR));
   gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, SIZE, SIZE / 2);
   for (let i = 0; i < levels; i++) {
     const width = SIZE >> i;
     const height = Math.max(1, SIZE >> (i + 1));
-    gl.texSubImage2D(gl.TEXTURE_2D, i, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels(width * height, () => (i ? BLUE : RED)));
+    gl.texSubImage2D(gl.TEXTURE_2D, i, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels(width * height, (at) => (i || Math.abs((at % SIZE) - 31.5) < 28 ? BLUE : RED)));
   }
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   const filter = gl.getExtension('EXT_texture_filter_anisotropic');
