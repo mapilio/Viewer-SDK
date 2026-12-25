@@ -176,7 +176,7 @@ test.describe('pictures of one\'s own', () => {
         return { id, travel: pose.travelBearing!, view: bearing, yaw };
       };
       const found = [state()];
-      bench.nav.play({ speed: 4 });
+      bench.nav.play({ speed: 1 });
       while (found.length < 5) {
         await bench.until(`navigate end ${found.length + 1}`);
         found.push(state());
@@ -210,13 +210,13 @@ test.describe('pictures of one\'s own', () => {
   test('where nothing is loaded ahead the view turns too, from wherever somebody has turned it meanwhile', async ({ page, network }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } }));
     await begin(page, bend(network), '1');
-    network.world.behave('file', { delay: 300 });
+    network.world.behave('file', { delay: 800 });
     const steps = await page.evaluate(async () => {
       const { navBench: bench } = window;
       const travel = (): number => bench.nav.getImage()!.pose.travelBearing!;
       const view = (): number => bench.core.getView().bearing;
       const seen = [];
-      bench.nav.play({ speed: 4 });
+      bench.nav.play({ speed: 1 });
       for (const to of [2, 3, 4]) {
         await bench.until(`navigate start ${to}`);
         await bench.wait(60);
