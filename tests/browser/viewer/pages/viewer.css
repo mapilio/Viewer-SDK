@@ -1,0 +1,5 @@
+body { margin: 0; }
+.photo { width: 960px; height: 540px; }
+.far { height: 4000px; }
+.moved { width: 960px; height: 540px; transform: translateX(20px) scale(0.5); overflow: hidden; }
+.tall { width: 390px; height: 844px; }

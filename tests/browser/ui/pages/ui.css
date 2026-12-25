@@ -1,0 +1,8 @@
+html, body { height: 100%; margin: 0; }
+#photo { height: 100%; }
+.mapilio-viewer { position: relative; display: block; height: 100%; overflow: hidden; }
+.white::part(stage) { background: #fff; }
+.black::part(stage) { background: #000; }
+.mapilio-viewer::part(stage) { position: absolute; inset: 0; }
+.beside::part(top-end) { padding-inline-end: 300px; }
+.below::part(top-end) { padding-top: 150px; }
